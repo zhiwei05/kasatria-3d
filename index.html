@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Periodic Table - Kasatria</title>
+    <!-- Google Identity Services SDK -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    
+    <div id="search-box">
+      <input type="text" id="search-input" placeholder="Search by name, country, interest..." />
+    </div>
+
+    <div id="container"></div>
+
+   
+    <div id="login-overlay">
+      <div class="login-box">
+        <h2>Kasatria 3D Card Viewer</h2>
+        <p>Please sign in with your Google account to fetch data</p>
+        <button id="btn-login">Sign in with Google</button>
+      </div>
+    </div>
+
+
+    <div id="detail-modal">
+      <div class="modal-card">
+        <span class="close-btn" id="modal-close">&times;</span>
+        <img id="modal-img" src="" alt="avatar" />
+        <h2 id="modal-name"></h2>
+        <p id="modal-meta"></p>
+        <p id="modal-interest"></p>
+        <p id="modal-networth" style="font-weight: bold; color: #2ecc71; font-size: 16px; margin-top: 8px;"></p>
+      </div>
+    </div>
+
+    <div id="menu">
+      <button id="table">TABLE</button>
+      <button id="sphere">SPHERE</button>
+      <button id="helix">HELIX</button>
+      <button id="grid">GRID</button>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
