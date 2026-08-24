@@ -120,24 +120,27 @@ function init(data) {
     targets.sphere.push(objectSphere);
   }
 
-  // Helix 布局计算 — double helix: split into 2 interleaved strands, 180° apart
   for (let i = 0, l = objects.length; i < l; i++) {
-    const strand = i % 2;                 // 0 = strand A, 1 = strand B
-    const pair = Math.floor(i / 2);       // position along that strand
+    const strand = i % 2; 
+    const pairIndex = Math.floor(i / 2);
 
-    const theta = pair * 0.35 + (strand === 0 ? 0 : Math.PI); // +180° puts strand B opposite strand A
-    const y = -(pair * 16) + 450;         // 16 = 2x the single-helix step, since each strand has half the points
+    
+    const phi = pairIndex * 0.22 + (strand * Math.PI);
+  
+    const y = -(pairIndex * 28) + 1200;
 
     const objectHelix = new THREE.Object3D();
-    objectHelix.position.setFromCylindricalCoords(900, theta, y);
+    objectHelix.position.setFromCylindricalCoords(950, phi, y);
+
     vector.x = objectHelix.position.x * 2;
     vector.y = objectHelix.position.y;
     vector.z = objectHelix.position.z * 2;
     objectHelix.lookAt(vector);
+
     targets.helix.push(objectHelix);
   }
 
-  // Grid 布局计算
+  
   for (let i = 0; i < objects.length; i++) {
     const objectGrid = new THREE.Object3D();
     objectGrid.position.x = (i % 5) * 400 - 800;
@@ -156,10 +159,10 @@ function init(data) {
     controls.maxDistance = 6000;
     controls.addEventListener('change', render);
 
-    document.getElementById('table').onclick = () => { currentLayout = 'table'; transform(targets.table, 1000); };
-    document.getElementById('sphere').onclick = () => { currentLayout = 'sphere'; transform(targets.sphere, 1000); };
-    document.getElementById('helix').onclick = () => { currentLayout = 'helix'; transform(targets.helix, 1000); };
-    document.getElementById('grid').onclick = () => { currentLayout = 'grid'; transform(targets.grid, 1000); };
+    document.getElementById('table').onclick = () => { currentLayout = 'table'; resetCamera(); transform(targets.table, 1000); };
+    document.getElementById('sphere').onclick = () => { currentLayout = 'sphere'; resetCamera(); transform(targets.sphere, 1000); };
+    document.getElementById('helix').onclick = () => { currentLayout = 'helix'; resetCamera(); transform(targets.helix, 1000); };
+    document.getElementById('grid').onclick = () => { currentLayout = 'grid'; resetCamera(); transform(targets.grid, 1000); };
 
     window.addEventListener('resize', onWindowResize);
   }
@@ -209,6 +212,14 @@ function animate() {
 
 function render() {
   renderer.render(scene, camera);
+}
+
+function resetCamera() {
+  if (!camera || !controls) return;
+  camera.position.set(0, 200, 2600);
+  camera.up.set(0, 1, 0);
+  controls.target.set(0, 0, 0);
+  controls.update();
 }
 
 async function fetchSheetData(accessToken) {
@@ -269,7 +280,7 @@ function setupGoogleAuth() {
 }
 
 function setupSearchAndModal() {
-  // 1. 搜索框实时过滤
+  
   const searchInput = document.getElementById('search-input');
   searchInput.addEventListener('input', (e) => {
     const keyword = e.target.value.toLowerCase().trim();
@@ -287,7 +298,7 @@ function setupSearchAndModal() {
     init(filtered);
   });
 
-  // 2. 关闭 Modal 弹窗
+  
   const modalClose = document.getElementById('modal-close');
   const modal = document.getElementById('detail-modal');
   modalClose.onclick = () => modal.style.display = 'none';
