@@ -143,11 +143,11 @@ function init(data) {
   }
 
   const numCards = objects.length;
-  const cardsPerFace = Math.ceil(numCards / 4);
+  const rowCounts = [1, 2, 3, 4, 5, 6, 8, 10, 11];
 
-  const radius = 1300;
-  const topY = 1200;
-  const baseY = -600;
+  const radius = 1400;
+  const topY = 1300;
+  const baseY = -700;
 
   const topVertex = new THREE.Vector3(0, topY, 0);
   const baseVertices = [
@@ -165,34 +165,26 @@ function init(data) {
 
   for (let f = 0; f < 4; f++) {
     const [vA, vB, vC] = faces[f];
-    const faceStartIndex = f * cardsPerFace;
-    const faceEndIndex = Math.min((f + 1) * cardsPerFace, numCards);
-    const faceCardsCount = faceEndIndex - faceStartIndex;
+    const faceStartIndex = f * 50;
 
     const side1 = new THREE.Vector3().subVectors(vB, vA);
     const side2 = new THREE.Vector3().subVectors(vC, vA);
     const normal = new THREE.Vector3().crossVectors(side1, side2).normalize();
 
-    let numRows = 1;
-    while ((numRows * (numRows + 1)) / 2 < faceCardsCount) {
-      numRows++;
-    }
-
     let cardInFace = 0;
-    for (let r = 0; r < numRows; r++) {
-      const rowCount = r + 1;
-      const vRowStart = new THREE.Vector3().lerpVectors(vA, vB, r / Math.max(1, numRows - 1));
-      const vRowEnd = new THREE.Vector3().lerpVectors(vA, vC, r / Math.max(1, numRows - 1));
+    for (let r = 0; r < rowCounts.length; r++) {
+      const rowCount = rowCounts[r];
+      const t = r / (rowCounts.length - 1);
+
+      const vRowStart = new THREE.Vector3().lerpVectors(vA, vB, t);
+      const vRowEnd = new THREE.Vector3().lerpVectors(vA, vC, t);
 
       for (let c = 0; c < rowCount; c++) {
         const globalIdx = faceStartIndex + cardInFace;
         if (globalIdx >= numCards) break;
 
-        const pos = new THREE.Vector3().lerpVectors(
-          vRowStart,
-          vRowEnd,
-          rowCount === 1 ? 0.5 : c / (rowCount - 1)
-        );
+        const u = rowCount === 1 ? 0.5 : c / (rowCount - 1);
+        const pos = new THREE.Vector3().lerpVectors(vRowStart, vRowEnd, u);
 
         const objectPyramid = new THREE.Object3D();
         objectPyramid.position.copy(pos);
