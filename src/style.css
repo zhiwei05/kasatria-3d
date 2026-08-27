@@ -19,7 +19,7 @@ body {
   left: 0;
 }
 
-/* 顶部搜索框 */
+
 #search-box {
   position: fixed;
   top: 20px;
@@ -46,7 +46,6 @@ body {
   box-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
 }
 
-/* 3D 卡片样式 */
 .element {
   width: 120px;
   height: 160px;
@@ -109,7 +108,7 @@ body {
   color: rgba(255, 255, 255, 0.85);
 }
 
-/* 底部控制按钮 */
+
 #menu {
   position: fixed;
   bottom: 20px;
@@ -136,7 +135,6 @@ button:hover {
   color: #fff;
 }
 
-/* 登录弹窗 */
 #login-overlay {
   position: fixed;
   top: 0; left: 0; width: 100vw; height: 100vh;
@@ -159,7 +157,7 @@ button:hover {
 .login-box p { color: #888; margin-bottom: 20px; }
 #btn-login { background: #4285F4; color: white; outline: none; padding: 10px 20px; }
 
-/* 卡片详情弹窗 Modal */
+
 #detail-modal {
   position: fixed;
   top: 0; left: 0; width: 100vw; height: 100vh;
