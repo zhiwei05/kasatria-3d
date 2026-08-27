@@ -8,11 +8,10 @@ const SPREADSHEET_ID = '1ZD40HRnK_5kbW2pX45eOkV_bjykkFzcy6k-TWi1_XIs';
 
 let camera, scene, renderer, controls;
 const objects = [];
-const targets = { table: [], sphere: [], helix: [], grid: [] };
+const targets = { table: [], sphere: [], helix: [], grid: [], pyramid: [] };
 let globalData = [];
 let currentLayout = 'table';
 
-// Mock 数据
 const mockData = Array.from({ length: 200 }, (_, i) => ({
   id: i + 1,
   name: `User ${i + 1}`,
@@ -43,6 +42,7 @@ function init(data) {
   targets.sphere = [];
   targets.helix = [];
   targets.grid = [];
+  targets.pyramid = [];
 
   if (!camera) {
     camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 10000);
@@ -72,9 +72,8 @@ function init(data) {
       <div class="details">${item.interest}<br>$${Number(item.netWorth).toLocaleString()}</div>
     `;
 
-    // 突破 3D 控制器拦截：监听全局 window 的 pointerup 事件
     element.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return; // 只响应鼠标左键
+      if (e.button !== 0) return;
       const startX = e.clientX;
       const startY = e.clientY;
 
@@ -83,7 +82,6 @@ function init(data) {
         const moveX = Math.abs(upEvent.clientX - startX);
         const moveY = Math.abs(upEvent.clientY - startY);
 
-        // 如果鼠标移动距离小于 5 像素，认定为纯点击而非拖拽视角
         if (moveX < 5 && moveY < 5) {
           openModal(item);
         }
@@ -99,7 +97,6 @@ function init(data) {
     scene.add(objectCSS);
     objects.push(objectCSS);
 
-    // Table 布局计算
     const objectTable = new THREE.Object3D();
     const col = i % 20;
     const row = Math.floor(i / 20);
@@ -108,7 +105,6 @@ function init(data) {
     targets.table.push(objectTable);
   }
 
-  // Sphere 布局计算
   const vector = new THREE.Vector3();
   for (let i = 0, l = objects.length; i < l; i++) {
     const phi = Math.acos(-1 + (2 * i) / l);
@@ -124,9 +120,7 @@ function init(data) {
     const strand = i % 2; 
     const pairIndex = Math.floor(i / 2);
 
-    
     const phi = pairIndex * 0.22 + (strand * Math.PI);
-  
     const y = -(pairIndex * 28) + 1200;
 
     const objectHelix = new THREE.Object3D();
@@ -140,13 +134,45 @@ function init(data) {
     targets.helix.push(objectHelix);
   }
 
-  
   for (let i = 0; i < objects.length; i++) {
     const objectGrid = new THREE.Object3D();
     objectGrid.position.x = (i % 5) * 400 - 800;
     objectGrid.position.y = -(Math.floor(i / 5) % 4) * 400 + 600;
     objectGrid.position.z = Math.floor(i / 20) * 400 - 1800;
     targets.grid.push(objectGrid);
+  }
+
+  let cardIndex = 0;
+  let layer = 0;
+  const cardSpacing = 160;
+  const layerHeight = 150;
+
+  while (cardIndex < objects.length) {
+    const layerY = 600 - layer * layerHeight;
+    const rows = layer + 1;
+
+    for (let r = 0; r < rows; r++) {
+      const rowCards = r + 1;
+      const z = (r - (rows - 1) / 2) * cardSpacing * 0.866;
+
+      for (let c = 0; c < rowCards; c++) {
+        if (cardIndex >= objects.length) break;
+
+        const x = (c - (rowCards - 1) / 2) * cardSpacing;
+
+        const objectPyramid = new THREE.Object3D();
+        objectPyramid.position.set(x, layerY, z);
+
+        vector.x = objectPyramid.position.x * 2;
+        vector.y = objectPyramid.position.y;
+        vector.z = objectPyramid.position.z * 2;
+        objectPyramid.lookAt(vector);
+
+        targets.pyramid.push(objectPyramid);
+        cardIndex++;
+      }
+    }
+    layer++;
   }
 
   if (!renderer) {
@@ -163,6 +189,7 @@ function init(data) {
     document.getElementById('sphere').onclick = () => { currentLayout = 'sphere'; resetCamera(); transform(targets.sphere, 1000); };
     document.getElementById('helix').onclick = () => { currentLayout = 'helix'; resetCamera(); transform(targets.helix, 1000); };
     document.getElementById('grid').onclick = () => { currentLayout = 'grid'; resetCamera(); transform(targets.grid, 1000); };
+    document.getElementById('pyramid').onclick = () => { currentLayout = 'pyramid'; resetCamera(); transform(targets.pyramid, 1000); };
 
     window.addEventListener('resize', onWindowResize);
   }
@@ -280,7 +307,6 @@ function setupGoogleAuth() {
 }
 
 function setupSearchAndModal() {
-  
   const searchInput = document.getElementById('search-input');
   searchInput.addEventListener('input', (e) => {
     const keyword = e.target.value.toLowerCase().trim();
@@ -298,7 +324,6 @@ function setupSearchAndModal() {
     init(filtered);
   });
 
-  
   const modalClose = document.getElementById('modal-close');
   const modal = document.getElementById('detail-modal');
   modalClose.onclick = () => modal.style.display = 'none';
