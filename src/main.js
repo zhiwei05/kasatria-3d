@@ -142,37 +142,68 @@ function init(data) {
     targets.grid.push(objectGrid);
   }
 
-  let cardIndex = 0;
-  let layer = 0;
-  const cardSpacing = 160;
-  const layerHeight = 150;
+  const numCards = objects.length;
+  const cardsPerFace = Math.ceil(numCards / 4);
 
-  while (cardIndex < objects.length) {
-    const layerY = 600 - layer * layerHeight;
-    const rows = layer + 1;
+  const radius = 1300;
+  const topY = 1200;
+  const baseY = -600;
 
-    for (let r = 0; r < rows; r++) {
-      const rowCards = r + 1;
-      const z = (r - (rows - 1) / 2) * cardSpacing * 0.866;
+  const topVertex = new THREE.Vector3(0, topY, 0);
+  const baseVertices = [
+    new THREE.Vector3(radius * Math.cos(0), baseY, radius * Math.sin(0)),
+    new THREE.Vector3(radius * Math.cos((2 * Math.PI) / 3), baseY, radius * Math.sin((2 * Math.PI) / 3)),
+    new THREE.Vector3(radius * Math.cos((4 * Math.PI) / 3), baseY, radius * Math.sin((4 * Math.PI) / 3))
+  ];
 
-      for (let c = 0; c < rowCards; c++) {
-        if (cardIndex >= objects.length) break;
+  const faces = [
+    [topVertex, baseVertices[0], baseVertices[1]],
+    [topVertex, baseVertices[1], baseVertices[2]],
+    [topVertex, baseVertices[2], baseVertices[0]],
+    [baseVertices[0], baseVertices[2], baseVertices[1]]
+  ];
 
-        const x = (c - (rowCards - 1) / 2) * cardSpacing;
+  for (let f = 0; f < 4; f++) {
+    const [vA, vB, vC] = faces[f];
+    const faceStartIndex = f * cardsPerFace;
+    const faceEndIndex = Math.min((f + 1) * cardsPerFace, numCards);
+    const faceCardsCount = faceEndIndex - faceStartIndex;
+
+    const side1 = new THREE.Vector3().subVectors(vB, vA);
+    const side2 = new THREE.Vector3().subVectors(vC, vA);
+    const normal = new THREE.Vector3().crossVectors(side1, side2).normalize();
+
+    let numRows = 1;
+    while ((numRows * (numRows + 1)) / 2 < faceCardsCount) {
+      numRows++;
+    }
+
+    let cardInFace = 0;
+    for (let r = 0; r < numRows; r++) {
+      const rowCount = r + 1;
+      const vRowStart = new THREE.Vector3().lerpVectors(vA, vB, r / Math.max(1, numRows - 1));
+      const vRowEnd = new THREE.Vector3().lerpVectors(vA, vC, r / Math.max(1, numRows - 1));
+
+      for (let c = 0; c < rowCount; c++) {
+        const globalIdx = faceStartIndex + cardInFace;
+        if (globalIdx >= numCards) break;
+
+        const pos = new THREE.Vector3().lerpVectors(
+          vRowStart,
+          vRowEnd,
+          rowCount === 1 ? 0.5 : c / (rowCount - 1)
+        );
 
         const objectPyramid = new THREE.Object3D();
-        objectPyramid.position.set(x, layerY, z);
+        objectPyramid.position.copy(pos);
 
-        vector.x = objectPyramid.position.x * 2;
-        vector.y = objectPyramid.position.y;
-        vector.z = objectPyramid.position.z * 2;
-        objectPyramid.lookAt(vector);
+        const targetLook = new THREE.Vector3().addVectors(pos, normal);
+        objectPyramid.lookAt(targetLook);
 
-        targets.pyramid.push(objectPyramid);
-        cardIndex++;
+        targets.pyramid[globalIdx] = objectPyramid;
+        cardInFace++;
       }
     }
-    layer++;
   }
 
   if (!renderer) {
